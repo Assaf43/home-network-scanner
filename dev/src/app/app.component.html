@@ -1,0 +1,27 @@
+@if (access() === 'locked') {
+  <app-lock-card />
+} @else if (access() === 'open') {
+  <main class="app" [attr.inert]="asking() || askingSecond() ? '' : null">
+    <app-header />
+    @if (outside()) {
+      <app-outside-banner />
+    }
+    <app-kpi-cards />
+    <app-topology />
+    <app-device-table />
+    <footer class="foot">
+      @if (outside()) {
+        <span>Outside view · nothing on this screen is saved.</span>
+        <span>Back on your home network the app continues as usual.</span>
+      } @else {
+        <span>Everything on this screen comes from scanning from this PC.</span>
+        <span>Mesh nodes, signal and bandwidth need a router connection.</span>
+      }
+    </footer>
+  </main>
+  @if (asking()) {
+    <app-network-question />
+  } @else if (askingSecond()) {
+    <app-second-network />
+  }
+}

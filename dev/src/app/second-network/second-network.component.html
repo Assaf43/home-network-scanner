@@ -1,0 +1,62 @@
+@let q = question();
+<div class="veil">
+  <div
+    #dialog
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-labelledby]="ids.title"
+    [attr.aria-describedby]="ids.line"
+    (keydown)="onKeydown($event)"
+  >
+    @if (q) {
+      <h2 [id]="ids.title"><app-icon name="wifi" />Add this second network to your home?</h2>
+      <p [id]="ids.line">
+        @if (q.routerForgotten) {
+          This PC is also connected to another network. You removed this network from your home earlier.
+        } @else {
+          This PC is also connected to another network. The app could not prove on its own that it belongs to your home.
+        }
+      </p>
+
+      <div class="facts">
+        @for (r of rows(); track r.key) {
+          <div>
+            <span>{{ r.key }}</span>
+            <span [class.mono]="r.mono" [class.warn]="r.tone === 'warn'" [class.ok]="r.tone === 'ok'"
+              >@if (r.name) {<bdi>{{ r.name }}</bdi>}{{ r.value }}</span
+            >
+          </div>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="choice"
+        [class.rec]="yesFirst()"
+        [disabled]="network.answeringSecond()"
+        (click)="choose(true)"
+      >
+        <app-icon name="trust" />
+        <span>
+          <b>Yes, it is part of my home</b>
+          <small>Scan it together with my home network and remember its router.</small>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="choice"
+        [class.rec]="!yesFirst()"
+        [disabled]="network.answeringSecond()"
+        (click)="choose(false)"
+      >
+        <app-icon name="ban" />
+        <span>
+          <b>No, ignore it</b>
+          <small>Do not scan it and do not save anything about it.</small>
+        </span>
+      </button>
+    }
+  </div>
+</div>

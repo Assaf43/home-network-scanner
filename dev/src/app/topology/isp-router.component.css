@@ -1,0 +1,127 @@
+/* The ISP router node and its side chip (full-network mockup `.node.isp`, `.anchor`, `.side-chip`).
+   The node base repeats the topology's `.node` rules (Stage A mockup) for this component's view. */
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+/* No room beside the node (measured): the chip sits centred under it, in the flow. */
+:host(.chip-below) {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.side-chip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+:host(.chip-below) .side-chip {
+  position: static;
+  transform: none;
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  min-width: 300px;
+  /* button reset */
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  margin: 0;
+  border: 1px solid rgba(167, 139, 250, 0.7);
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.22),
+    0 0 30px rgba(167, 139, 250, 0.16);
+}
+
+button.node {
+  cursor: pointer;
+}
+
+.ic {
+  --icon-size: 30px;
+  color: #a78bfa;
+  display: inline-flex;
+}
+
+.ic ::ng-deep svg.i {
+  stroke-width: 1.6;
+}
+
+.info {
+  display: block;
+  min-width: 0;
+}
+
+.n {
+  font-weight: 650;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.d {
+  display: block;
+  color: var(--text-2);
+  font-size: 12px;
+  /* a very long maker or name must not stretch the node across the panel */
+  max-width: 360px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mono {
+  display: block;
+}
+
+.state {
+  margin-inline-start: auto;
+  align-self: flex-start;
+}
+
+.dot.off {
+  background: var(--text-3);
+  box-shadow: none;
+  animation: none;
+}
+
+.node.ghost {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.8;
+}
+
+/* Selection: the same ring as the main router. */
+.node.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent),
+    0 0 22px rgba(56, 189, 248, 0.3);
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Disconnected: dimmed like the main router and the cards. */
+:host-context(.topo.stale) .node {
+  opacity: 0.6;
+}
+
+:host-context(.topo.stale) .side-chip {
+  opacity: 0.45;
+}

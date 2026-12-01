@@ -1,0 +1,153 @@
+/* Device card: values copied from the approved mockup's `.dev` and `.tag` rules. */
+:host {
+  display: block;
+  flex: none;
+}
+
+.dev {
+  width: 128px;
+  padding: 10px 8px 9px;
+  border-radius: 11px;
+  text-align: center;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  position: relative;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+  cursor: pointer;
+  /* button reset */
+  display: block;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.dev:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+  transform: translateY(-1px);
+}
+
+.dev-ic {
+  --icon-size: 26px;
+  color: #cbd5e1;
+}
+
+.dev-ic ::ng-deep svg.i {
+  stroke-width: 1.5;
+}
+
+.nm {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 30px;
+  /* a long word (no spaces) wraps inside the card instead of overflowing it */
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+/* On the ISP router's network (full-network mockup `.dev.ispdev`); the styles below win over it. */
+.dev.ispdev {
+  border-color: rgba(167, 139, 250, 0.28);
+}
+
+.dev.new {
+  border-color: rgba(245, 158, 11, 0.75);
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.18);
+}
+
+.dev.new .dev-ic {
+  color: var(--warn);
+}
+
+.dev.me {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.dev.me .dev-ic {
+  color: var(--accent);
+}
+
+.dev.priv {
+  border-style: dashed;
+  border-color: var(--border-2);
+}
+
+.tag {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* The second tag of a new guessed extender: the same offset at the other top corner. */
+.tag.start {
+  inset-inline-end: auto;
+  inset-inline-start: 8px;
+}
+
+.tag.new {
+  color: #1a1203;
+  background: var(--warn);
+}
+
+.tag.me {
+  color: #04121c;
+  background: var(--accent);
+}
+
+.tag.guess {
+  color: #c4b5fd;
+  background: #1b1830;
+  border: 1px solid rgba(167, 139, 250, 0.5);
+}
+
+.tag.priv {
+  color: var(--text-2);
+  background: #1b2434;
+  border: 1px solid var(--border-2);
+}
+
+/* Selection: a ring around the card, not only a border colour. */
+.dev.selected,
+.dev.selected:hover {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent),
+    0 0 22px rgba(56, 189, 248, 0.3);
+}
+
+.dev:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dev {
+    transition: none;
+  }
+
+  .dev:hover {
+    transform: none;
+  }
+}

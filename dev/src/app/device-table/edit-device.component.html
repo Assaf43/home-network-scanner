@@ -1,0 +1,35 @@
+<form
+  class="pop"
+  role="dialog"
+  [attr.aria-label]="'Edit ' + label()"
+  (submit)="$event.preventDefault(); save()"
+>
+  <label class="lab" [for]="ids.name">Name</label>
+  <input
+    #nameInput
+    class="in"
+    type="text"
+    dir="auto"
+    autocomplete="off"
+    spellcheck="false"
+    [id]="ids.name"
+    [value]="name()"
+    [attr.aria-invalid]="error() === 'Enter a name' || error() === 'Up to 32 characters' ? 'true' : null"
+    [attr.aria-describedby]="error() ? ids.error : null"
+    (input)="onName($any($event.target).value)"
+  />
+  <label class="lab" [for]="ids.type">Device type</label>
+  <select class="in" [id]="ids.type" [value]="type()" (change)="onType($any($event.target).value)">
+    <option value="" [selected]="type() === ''">Not set</option>
+    @for (o of options; track o.value) {
+      <option [value]="o.value" [selected]="type() === o.value">{{ o.label }}</option>
+    }
+  </select>
+  @if (error(); as message) {
+    <p class="error" role="alert" [id]="ids.error">{{ message }}</p>
+  }
+  <div class="btns">
+    <button type="button" class="b-cancel" (click)="close()">Cancel</button>
+    <button type="submit" class="b-save" [disabled]="saving()">Save</button>
+  </div>
+</form>

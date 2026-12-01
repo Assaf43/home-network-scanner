@@ -1,0 +1,267 @@
+/* Design tokens and shared classes, copied from the approved dashboard mockup. */
+:root {
+  --bg: #0b0f19;
+  --surface: #111827;
+  --surface-2: #0f1623;
+  --border: #1f2937;
+  --border-2: #2a3648;
+  --glass: rgba(17, 24, 39, 0.75);
+  --accent: #38bdf8;
+  --accent-2: #60a5fa;
+  --accent-3: #a78bfa;
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --text: #f9fafb;
+  --text-2: #9ca3af;
+  --text-3: #6b7280;
+  --ui: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(1200px 520px at 50% -140px, rgba(56, 189, 248, 0.1), transparent 70%),
+    radial-gradient(900px 500px at 100% 100%, rgba(16, 185, 129, 0.05), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font: 13px/1.45 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Icons: size follows --icon-size (18px by default), colour follows the text colour. */
+svg.i {
+  width: var(--icon-size, 18px);
+  height: var(--icon-size, 18px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+svg.i.spin {
+  animation: spin 1s linear infinite;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent-2);
+  letter-spacing: -0.01em;
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.92), rgba(15, 22, 35, 0.92));
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.pill.ok {
+  color: var(--ok);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.pill.warn {
+  color: var(--warn);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.pill.bad {
+  color: var(--bad);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.pill.info {
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+/* Outside mode (away-mode mockup `.pill.out`): the warn colours, never with a pulsing dot. */
+.pill.out {
+  color: var(--warn);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* Home kept while the router does not answer (lock-and-settings mockup `.pill.silent`): warn colours, no dot. */
+.pill.silent {
+  color: var(--warn);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.pill.mute {
+  color: var(--text-2);
+  background: rgba(156, 163, 175, 0.08);
+  border: 1px solid var(--border-2);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  animation: pulse 2s infinite;
+}
+
+.dot.warn {
+  background: var(--warn);
+  animation: none;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #0c1420;
+  border: 1px solid var(--border-2);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.chip svg.i {
+  --icon-size: 12px;
+  stroke-width: 2;
+}
+
+.chip.accent {
+  color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.chip.ok {
+  color: var(--ok);
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+/* The ISP router's network (full-network mockup). */
+.chip.isp {
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.chip.warn {
+  color: var(--warn);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px var(--ui);
+  color: #04121c;
+  background: linear-gradient(180deg, #5ccbfa, #2ba9e8);
+  border: 1px solid #7dd3fc;
+  border-radius: 9px;
+  padding: 9px 14px;
+  cursor: pointer;
+  box-shadow:
+    0 6px 22px rgba(56, 189, 248, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn.ghost {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border-2);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.btn.sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  svg.i.spin {
+    animation: none;
+  }
+}
+
+/* One muted line that stands in for cards or rows when there is no data (first scan failed). */
+.no-data {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 22px 14px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+/* Visually hidden, still read by screen readers (not display:none). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

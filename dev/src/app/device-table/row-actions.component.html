@@ -1,0 +1,71 @@
+@let d = device();
+@let name = label();
+<div class="acts">
+  @if (!d.known && !away() && !outside()) {
+    <button
+      type="button"
+      class="act trust"
+      [disabled]="offline() || trusting()"
+      [attr.aria-label]="'Trust, ' + name"
+      (click)="trust()"
+    >
+      <app-icon name="trust" />Trust
+    </button>
+  }
+  @if (!outside()) {
+    <span class="edit-wrap" #editWrap>
+      <button
+        #editButton
+        type="button"
+        class="act"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="editOpen()"
+        [attr.aria-label]="'Edit Name, ' + name"
+        (click)="editToggle.emit()"
+      >
+        <app-icon name="pencil" />Edit Name
+      </button>
+      @if (editOpen()) {
+        <app-edit-device
+          class="popover"
+          [class.above]="placement().vertical === 'above'"
+          [style.margin-inline-start.px]="placement().shiftX"
+          [device]="d" (closed)="onEditClosed()" />
+      }
+    </span>
+  }
+  @if (canPing()) {
+    <button
+      type="button"
+      class="act"
+      [disabled]="offline() || pinging()"
+      [attr.aria-label]="'Ping, ' + name"
+      (click)="ping()"
+    >
+      <app-icon [name]="pinging() ? 'refresh' : 'ping'" [spin]="pinging()" />Ping
+    </button>
+  }
+  @if (canWake()) {
+    <button
+      type="button"
+      class="act"
+      [class.wake]="away()"
+      [disabled]="offline() || waking()"
+      [attr.aria-label]="'Wake-on-LAN, ' + name"
+      (click)="wake()"
+    >
+      <app-icon name="power" />Wake-on-LAN
+    </button>
+  }
+  <span class="msgs" role="status">
+    @if (trustError(); as m) {
+      <span [class]="'msg ' + m.tone">{{ m.text }}</span>
+    }
+    @if (pingResult(); as m) {
+      <span [class]="'msg ' + m.tone">{{ m.text }}</span>
+    }
+    @if (wakeResult(); as m) {
+      <span [class]="'msg ' + m.tone">{{ m.text }}</span>
+    }
+  </span>
+</div>

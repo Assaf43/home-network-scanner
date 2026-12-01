@@ -1,0 +1,91 @@
+<header class="header">
+  <div class="brand">
+    <div class="logo"><app-icon name="logo" /></div>
+    <div>
+      <h1>
+        Home Network Scanner
+        <span [class]="'pill ' + pill().kind">
+          @if (pill().dot) {
+            <span class="dot"></span>
+          }
+          {{ pill().text }}
+        </span>
+      </h1>
+      @if (silent()) {
+        <!-- The longest status line: the full text stays in the tooltip when it is cut at 1100 px. -->
+        <p class="status-line" [attr.title]="statusLine()">{{ statusLine() }}</p>
+      } @else if (network.error(); as message) {
+        <p class="error-line" [attr.title]="message">{{ errorLine() }}</p>
+        <span class="sr-only" role="alert">Scan failed: {{ message }}</span>
+      } @else {
+        <p class="status-line">{{ statusLine() }}</p>
+      }
+    </div>
+  </div>
+  <div class="head-stats">
+    <div class="stat">
+      <app-icon class="stat-icon" name="globe" />
+      <span>
+        <span class="k ip-key" [class.changed]="publicIp().changed">Public IP@if (publicIp().suffix) {<span class="x">{{ publicIp().suffix }}</span>}</span>
+        <span class="v mono ip-value" [class.dim]="!network.connected()">{{ publicIp().value }}</span>
+      </span>
+    </div>
+    <span class="vsep"></span>
+    @let view = speedView();
+    @if (view.state === 'result') {
+      <div class="stat speed-down">
+        <app-icon class="stat-icon" name="down" />
+        <span>
+          <span class="k">Download<span class="x">{{ view.downSuffix }}</span></span>
+          <span class="v">{{ view.down }}</span>
+        </span>
+      </div>
+      <div class="stat up speed-up" title="Latency of a small request to the test server">
+        <app-icon class="stat-icon" name="up" />
+        <span>
+          <span class="k">Upload<span class="x">{{ view.upSuffix }}</span></span>
+          <span class="v">{{ view.up }}</span>
+        </span>
+      </div>
+    } @else {
+      <div
+        class="stat speed-status"
+        [class.warn]="view.warn"
+        [attr.title]="view.message"
+      >
+        <app-icon class="stat-icon" name="gauge" />
+        <span>
+          <span class="k">Speed test</span>
+          <span class="v" [class.soft]="view.soft">{{ view.value }}</span>
+        </span>
+      </div>
+    }
+    <button
+      class="btn ghost sm speed-btn"
+      type="button"
+      title="Run speed test"
+      [disabled]="network.speedTesting() || !network.connected()"
+      [attr.aria-busy]="network.speedTesting() ? 'true' : null"
+      (click)="runSpeedTest()"
+    >
+      @if (network.speedTesting()) {
+        <app-icon name="refresh" [spin]="true" />Testing…
+      } @else {
+        <app-icon name="gauge" />Run test
+      }
+    </button>
+    <button
+      #rescanButton
+      class="btn rescan"
+      type="button"
+      aria-label="Rescan Network"
+      [disabled]="network.scanning()"
+      [attr.aria-busy]="network.scanning() ? 'true' : null"
+      (click)="rescan()"
+    >
+      <app-icon name="refresh" [spin]="network.scanning()" /><span>Rescan<span class="x"> Network</span></span>
+    </button>
+    <app-settings-menu />
+  </div>
+  <span class="sr-only speed-live" role="status">{{ speedAnnouncement() }}</span>
+</header>

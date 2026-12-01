@@ -1,0 +1,27 @@
+<div
+  class="lock"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lock-title"
+  aria-describedby="lock-line"
+  (keydown)="onKeydown($event)"
+>
+  <div class="logo"><app-icon name="logo" /></div>
+  <h1 id="lock-title">Home Network Scanner is locked</h1>
+  <p id="lock-line">Confirm it is you to open the app.</p>
+  <p class="err" role="status">{{ network.unlockFailed() ? 'Not confirmed. Nothing was opened.' : '' }}</p>
+  <button
+    #button
+    type="button"
+    class="btn"
+    [disabled]="network.unlocking()"
+    [attr.aria-busy]="network.unlocking() ? 'true' : null"
+    (click)="unlock()"
+  >
+    <app-icon name="lock" />{{ network.unlockFailed() ? 'Try again' : 'Unlock with Windows' }}
+  </button>
+  <div class="fine">
+    Windows asks for your fingerprint, face, PIN or Windows password. The app never sees or stores it. Nothing is
+    scanned or shown until you unlock.
+  </div>
+</div>

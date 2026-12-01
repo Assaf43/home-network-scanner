@@ -1,0 +1,115 @@
+:host {
+  display: block;
+}
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11.5px var(--ui);
+  color: var(--text);
+  background: #0c1420;
+  border: 1px solid var(--border-2);
+  border-radius: 7px;
+  padding: 4px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.act app-icon {
+  --icon-size: 13px;
+  color: var(--text-2);
+}
+
+.act app-icon svg.i {
+  stroke-width: 2;
+}
+
+.act:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.act:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.act:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.act.trust {
+  color: #1a1203;
+  background: var(--warn);
+  border-color: var(--warn);
+  font-weight: 650;
+}
+
+.act.trust app-icon {
+  color: #1a1203;
+}
+
+.act.wake {
+  color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.act.wake app-icon {
+  color: var(--accent);
+}
+
+.edit-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.popover {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+}
+
+.popover.above {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.msgs {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.msg {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.msg.ok {
+  color: var(--ok);
+}
+
+.msg.warn {
+  color: var(--warn);
+}
+
+.msg.bad {
+  color: var(--bad);
+}
+
+/* The two-network table (full-network mockup `#view-b`): tighter buttons. */
+:host(.compact) .acts {
+  gap: 5px;
+}
+
+:host(.compact) .act {
+  padding-inline: 7px;
+}

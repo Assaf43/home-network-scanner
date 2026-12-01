@@ -1,0 +1,172 @@
+<section class="kpis" aria-label="Overview">
+  @if (loading()) {
+    @for (name of skeletons; track name) {
+      <div class="card kpi skeleton kpi-{{ name }}" aria-busy="true" aria-label="Loading">
+        <div class="ic sk"></div>
+        <div class="body">
+          <div class="sk sk-t"></div>
+          <div class="sk sk-s"></div>
+        </div>
+      </div>
+    }
+  } @else if (failed()) {
+    <p class="no-data">No data yet</p>
+  } @else if (look(); as o) {
+    <!-- Outside look: nothing remembered, so no new-device or changes cards. -->
+    <div class="card kpi look kpi-here">
+      <div class="ic"><app-icon name="online" /></div>
+      <div class="body">
+        <div class="t" [title]="o.devices.title">{{ o.devices.title }}</div>
+        <div class="s" [title]="o.devices.subtitle">{{ o.devices.subtitle }}</div>
+      </div>
+    </div>
+    <div class="card kpi look kpi-net">
+      <div class="ic"><app-icon [name]="o.network.icon" /></div>
+      <div class="body">
+        <div class="t" [title]="o.network.name ?? o.network.text">@if (o.network.name !== null) {<bdi>{{ o.network.name }}</bdi>} @else { {{ o.network.text }} }</div>
+        @if (o.network.subtitle !== null) {
+          <div class="s" [title]="o.network.subtitle">{{ o.network.subtitle }}</div>
+        }
+      </div>
+    </div>
+    <div class="card kpi look kpi-kind" [class.pub]="o.kind.warn">
+      <div class="ic"><app-icon [name]="o.kind.icon" /></div>
+      <div class="body">
+        <div class="t" [title]="o.kind.title">{{ o.kind.title }}</div>
+        @if (o.kind.subtitle !== null) {
+          <div class="s" [title]="o.kind.subtitle">{{ o.kind.subtitle }}</div>
+        }
+      </div>
+    </div>
+    <div class="card kpi look kpi-me">
+      <div class="ic"><app-icon name="pc" /></div>
+      <div class="body">
+        <div class="t" [title]="o.pc.title">{{ o.pc.title }}</div>
+        <div class="s" [title]="o.pc.ip + (o.pc.note ? ' · ' + o.pc.note : '')"><span class="mono">{{ o.pc.ip }}</span>@if (o.pc.note; as note) { · {{ note }}}</div>
+      </div>
+    </div>
+  } @else {
+    <!-- 1. Online devices -->
+    <div class="card kpi kpi-online" [class.ok]="!offline()" [class.offline]="offline()">
+      <div class="ic"><app-icon name="online" /></div>
+      <div class="body">
+        <div class="t">{{ online().title }}</div>
+        <div class="s">{{ online().subtitle }}</div>
+      </div>
+      @if (!offline()) {
+        <span class="dot end"></span>
+      }
+    </div>
+
+    <!-- 2. New devices -->
+    @let f = fresh();
+    <div class="card kpi kpi-new" [class.warn]="f.warn" [class.offline]="offline()">
+      <div class="ic"><app-icon [name]="f.warn || offline() ? 'alert' : 'trust'" /></div>
+      <div class="body">
+        <div class="t">{{ f.title }}</div>
+        <!-- The pill takes room from the subtitle only, never from the title. -->
+        <div class="sub">
+          <div class="s">
+            @if (f.first !== null) {
+              <bdi>{{ f.first }}</bdi>
+              @if (f.more > 0) {
+                +{{ f.more }} more
+              }
+            } @else {
+              {{ f.subtitle }}
+            }
+          </div>
+          @if (f.warn) {
+            <span class="pill warn end">Action needed</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Changes since last session -->
+    @let c = changes();
+    <div class="card kpi kpi-changes" [class.offline]="offline()">
+      <div class="ic"><app-icon name="history" /></div>
+      <div class="body">
+        @if (c === null) {
+          <div class="t">Offline</div>
+          <div class="s">No network connection</div>
+        } @else {
+          <div class="t">Changes since last session</div>
+          @switch (c.kind) {
+            @case ('first') {
+              <div class="chg"><span class="none">First session</span></div>
+            }
+            @case ('none') {
+              <div class="chg"><span class="none">No changes</span></div>
+            }
+            @case ('diff') {
+              <div class="chg" [attr.title]="c.tooltip">
+                @if (c.joined > 0) {
+                  <span class="plus"
+                    >+{{ c.joined }} joined
+                    @for (label of c.joinedNames.labels; track $index) {<span>{{ $first ? ' · ' : ', ' }}<bdi>{{ label }}</bdi></span>}
+                    @if (c.joinedNames.more > 0) {
+                      +{{ c.joinedNames.more }} more
+                    }
+                  </span>
+                }
+                @if (c.left > 0) {
+                  <span class="minus"
+                    >−{{ c.left }} left
+                    @for (label of c.leftNames.labels; track $index) {<span>{{ $first ? ' · ' : ', ' }}<bdi>{{ label }}</bdi></span>}
+                    @if (c.leftNames.more > 0) {
+                      +{{ c.leftNames.more }} more
+                    }
+                  </span>
+                }
+              </div>
+            }
+          }
+          @if (c.compared) {
+            <div class="s compared">{{ c.compared }}</div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- 4. This PC (opens the details popover) -->
+    @let p = pc();
+    <div class="pc-wrap" #pcWrap>
+      <button
+        #pcButton
+        type="button"
+        class="card kpi kpi-pc"
+        [class.offline]="offline()"
+        [disabled]="p === null"
+        [attr.aria-expanded]="open() && p !== null"
+        [attr.aria-controls]="open() && p !== null ? detailsId : null"
+        (click)="toggle()"
+      >
+        <span class="ic"><app-icon name="pc" /></span>
+        <span class="body">
+          @if (p === null) {
+            <span class="t">Offline</span>
+            <span class="s">No network connection</span>
+          } @else {
+            <span class="t">{{ p.title }}</span>
+            <span class="s"
+              ><span class="mono">{{ p.localIp }}</span> · {{ p.note }} ·
+              <span class="more">Details</span></span
+            >
+          }
+        </span>
+      </button>
+      @if (open() && p !== null) {
+        <div class="card pc-details" [id]="detailsId" role="region" aria-label="This PC details">
+          <dl>
+            @for (row of p.details; track row.key) {
+              <dt>{{ row.key }}</dt>
+              <dd [class.mono]="row.mono">{{ row.value }}</dd>
+            }
+          </dl>
+        </div>
+      }
+    </div>
+  }
+</section>

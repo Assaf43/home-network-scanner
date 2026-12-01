@@ -1,0 +1,84 @@
+@let q = question();
+<div class="veil">
+  <div
+    #dialog
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-labelledby]="ids.title"
+    [attr.aria-describedby]="ids.line"
+    (keydown)="onKeydown($event)"
+  >
+    @if (q) {
+      @if (newRouter() || q.routerForgotten) {
+        <h2 [id]="ids.title"><app-icon name="router" />Is this your home network?</h2>
+      } @else {
+        <h2 [id]="ids.title"><app-icon name="wifi" />A network the app has not seen before</h2>
+      }
+      @if (q.routerForgotten) {
+        <p [id]="ids.line">You removed this router from your home earlier.</p>
+      } @else if (!newRouter()) {
+        <p [id]="ids.line">Nothing is scanned or saved until you choose.</p>
+      } @else if (q.looksLikeHomeReason === 'line') {
+        <p [id]="ids.line">The router is new to the app, but the <b>internet line is the same as your home's</b>.</p>
+      } @else {
+        <p [id]="ids.line">
+          The router is new to the app, but <b>{{ q.knownHere }} of your {{ q.knownTotal }} known devices</b> are here.
+        </p>
+      }
+
+      <div class="facts">
+        @for (r of rows(); track r.key) {
+          <div>
+            <span>{{ r.key }}</span>
+            <span [class.mono]="r.mono" [class.warn]="r.tone === 'warn'" [class.ok]="r.tone === 'ok'"
+              >@if (r.name) {<bdi>{{ r.name }}</bdi>}{{ r.value }}</span
+            >
+          </div>
+        }
+      </div>
+
+      <div class="q">Where are you?</div>
+      <button
+        type="button"
+        class="choice"
+        [class.rec]="newRouter()"
+        [disabled]="!canRemember() || network.answering()"
+        (click)="choose('home')"
+      >
+        <app-icon name="trust" />
+        <span>
+          <b>{{ newRouter() && !q.routerForgotten ? 'At home · new router' : 'At home' }}</b>
+          <small>{{
+            !canRemember()
+              ? 'This network cannot be remembered: its router did not identify itself.'
+              : newRouter()
+                ? 'Keep my devices and their names. Remember this router.'
+                : 'This is my network. Remember it and keep track of its devices.'
+          }}</small>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="choice out"
+        [class.rec]="!newRouter()"
+        [disabled]="network.answering()"
+        (click)="choose('outside')"
+      >
+        <app-icon name="globe" />
+        <span>
+          <b>Outside</b>
+          <small>Show who is on this network now. Save nothing.</small>
+        </span>
+      </button>
+
+      <p class="err" role="status" aria-live="polite">{{ network.answerError() }}</p>
+
+      <div class="fine">
+        Outside: one scan when you choose and when you press Rescan. Ping is available. No automatic scanning, no
+        Wake-on-LAN, nothing saved.
+      </div>
+    }
+  </div>
+</div>

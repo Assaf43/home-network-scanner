@@ -1,0 +1,153 @@
+<section class="topo" #panel [class.stale]="stale()" aria-label="Network topology">
+  <svg class="wires" aria-hidden="true">
+    @for (w of wires(); track $index) {
+      <path [attr.d]="w.d" [attr.class]="w.cls" />
+    }
+  </svg>
+
+  @if (stale()) {
+    <div class="stale-note" role="status">Showing the last known devices</div>
+  }
+
+  <div class="row">
+    <span class="inet"><span class="g"><app-icon name="globe" /></span>INTERNET</span>
+  </div>
+  <div class="gap-s"></div>
+  @if (two(); as t) {
+    <!-- Two networks (full-network mockup `full`): the ISP router, then its devices beside the main router. -->
+    <div class="tier">
+      <app-isp-router
+        [node]="t.node"
+        [chip]="t.chip"
+        [chipBelow]="chipBelow()"
+        [selected]="t.node.mac !== null && selectedMac() === t.node.mac"
+        [connected]="connected()"
+        (pick)="select($event)"
+      />
+    </div>
+    <div class="gap-l"></div>
+    @if (t.wrapped) {
+      <!-- More than four: their own row, split around the centre line so the root wire passes between. -->
+      <div class="row devices isp-row">
+        <div class="isp-half left">
+          @for (d of t.left; track d.mac) {
+            <app-device-card [card]="d" [selected]="selectedMac() === d.mac" (pick)="select($event)" />
+          }
+        </div>
+        <div class="isp-half right">
+          @for (d of t.right; track d.mac) {
+            <app-device-card [card]="d" [selected]="selectedMac() === d.mac" (pick)="select($event)" />
+          }
+        </div>
+      </div>
+      <div class="gap-l"></div>
+      <div class="tier">
+        <ng-container [ngTemplateOutlet]="mainRouter" />
+      </div>
+    } @else {
+      <div class="tier flank">
+        @for (d of t.left; track d.mac) {
+          <app-device-card [card]="d" [selected]="selectedMac() === d.mac" (pick)="select($event)" />
+        }
+        <ng-container [ngTemplateOutlet]="mainRouter" />
+        @for (d of t.right; track d.mac) {
+          <app-device-card [card]="d" [selected]="selectedMac() === d.mac" (pick)="select($event)" />
+        }
+      </div>
+    }
+  } @else if (dashedNode(); as ghost) {
+    <!-- Only the ISP router found (mockup `fallback`): dashed, no maker, no state dot. -->
+    <div class="tier">
+      <app-isp-router [node]="ghost" [ghost]="true" />
+    </div>
+    <div class="row hint">
+      <span>The devices of this network are not visible from here. Connect this PC's Wi-Fi to it to see them.</span>
+    </div>
+    <div class="gap-m"></div>
+    <div class="tier">
+      <ng-container [ngTemplateOutlet]="mainRouter" />
+    </div>
+  } @else {
+    <div class="row">
+      <ng-container [ngTemplateOutlet]="mainRouter" />
+    </div>
+  }
+
+  @for (row of rows(); track $index; let first = $first) {
+    <div [class]="first ? 'gap-l' : 'gap-s'"></div>
+    <div class="row devices">
+      @for (d of row; track d.mac) {
+        <app-device-card [card]="d" [selected]="selectedMac() === d.mac" (pick)="select($event)" />
+      }
+    </div>
+  }
+
+  <div class="legend">
+    @if (!outside()) {
+      <span><i class="sw new"></i>New, not trusted yet</span>
+    }
+    <span><i class="sw me"></i>This PC</span>
+    <span><i class="sw priv"></i>Private (randomized) MAC</span>
+    @if (two()) {
+      <span><i class="sw isp"></i>On the ISP router's network</span>
+    }
+  </div>
+</section>
+
+<ng-template #mainRouter>
+  @let r = router();
+  @switch (r.kind) {
+    @case ('found') {
+      <button
+        type="button"
+        class="node router"
+        [class.selected]="selectedMac() === r.mac"
+        [attr.aria-pressed]="selectedMac() === r.mac"
+        [attr.aria-label]="r.ariaLabel"
+        (click)="select(r.mac)"
+      >
+        <span class="ic"><app-icon name="router" /></span>
+        <span class="info">
+          <span class="n">MAIN ROUTER</span>
+          <span class="d" [title]="r.label"><bdi>{{ r.label }}</bdi></span>
+          <span class="mono">{{ r.ip }}@if (r.upstreamIp; as up) {<span class="up"> · {{ up }} upstream</span>}</span>
+        </span>
+        <span class="dot state" [class.off]="!connected()"></span>
+      </button>
+    }
+    @case ('plain') {
+      <button
+        type="button"
+        class="node router plain"
+        [class.selected]="selectedMac() === r.mac"
+        [attr.aria-pressed]="selectedMac() === r.mac"
+        [attr.aria-label]="r.ariaLabel"
+        (click)="select(r.mac)"
+      >
+        <span class="ic"><app-icon name="router" /></span>
+        <span class="info">
+          <span class="n">ROUTER</span>
+          @if (r.label !== null) {
+            <span class="d" [title]="r.label"><bdi>{{ r.label }}</bdi></span>
+          }
+          <span class="mono">{{ r.ip }}</span>
+        </span>
+      </button>
+    }
+    @case ('missing') {
+      <div class="node router missing">
+        <span class="ic"><app-icon name="router" /></span>
+        <span class="info">
+          <span class="n">ROUTER NOT FOUND</span>
+          <span class="d">{{ r.gatewayIp }}</span>
+        </span>
+      </div>
+    }
+    @default {
+      <div class="node router placeholder">
+        <span class="ic"><app-icon name="router" /></span>
+        <span class="info"><span class="n">Looking for the router…</span></span>
+      </div>
+    }
+  }
+</ng-template>

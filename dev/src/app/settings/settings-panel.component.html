@@ -1,0 +1,68 @@
+<div #panel class="pop" role="dialog" aria-label="Settings" tabindex="-1">
+  <h2><app-icon name="lock" />Lock</h2>
+  <div class="rowline">
+    <span class="t" id="lock-switch-label">
+      <b>Ask Windows to confirm it is me when the app opens</b>
+      <small>Fingerprint, face, PIN or Windows password</small>
+    </span>
+    <button
+      #switchButton
+      type="button"
+      class="switchy"
+      role="switch"
+      aria-labelledby="lock-switch-label"
+      [attr.aria-checked]="state()?.enabled === true"
+      [attr.aria-busy]="switching() ? 'true' : null"
+      [disabled]="switchDisabled()"
+      (click)="toggle()"
+    ></button>
+  </div>
+  @if (unavailable()) {
+    <p class="note">Windows sign-in confirmation is not set up on this PC.</p>
+  }
+  @if (unreadable()) {
+    <p class="note warn">Could not read the lock setting.</p>
+  }
+  <p class="note warn" role="status">{{ switchFailed() ? 'Not confirmed. The setting did not change.' : '' }}</p>
+
+  <div class="grp">
+    <h2><app-icon name="trust" />Home networks</h2>
+    @for (r of rows(); track r.mac) {
+      <div class="router" [attr.data-mac]="r.mac">
+        <div class="rowline">
+          <app-icon class="ric" name="router" />
+          <span class="t">
+            <b [attr.title]="r.maker">{{ r.maker }}</b>
+            <small>{{ r.line }}</small>
+          </span>
+          @if (asking() !== r.mac) {
+            <button type="button" class="act danger forget" [attr.aria-label]="'Forget, ' + r.maker" (click)="ask(r.mac)">
+              Forget
+            </button>
+          }
+        </div>
+        @if (asking() === r.mac) {
+          <div class="ask">
+            <span>Forget this network?</span>
+            <button type="button" class="act danger yes" [disabled]="forgetting()" (click)="forget(r.mac)">
+              Yes, forget
+            </button>
+            <button type="button" class="act cancel" [disabled]="forgetting()" (click)="cancel(r.mac)">Cancel</button>
+          </div>
+        }
+      </div>
+    }
+    @if (loadFailed()) {
+      <p class="note warn">Could not load the home networks.</p>
+    } @else if (routers()?.length === 0) {
+      <p class="note">No home network yet.</p>
+    }
+    <p class="note warn" role="status">{{ forgetFailed() ? 'Could not forget this network. Try again.' : '' }}</p>
+    @if (rows().length > 0) {
+      <p class="note">
+        Forgetting a network keeps its devices and their names. The app will not treat that router as home again until
+        you say so.
+      </p>
+    }
+  </div>
+</div>

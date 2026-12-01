@@ -1,0 +1,195 @@
+<section class="card" [class.stale]="stale()" [class.nets]="two()">
+  <div class="panel-h">
+    <h2 id="devices-heading">{{ outside() ? 'Devices on this network' : 'Devices' }}</h2>
+    <div class="search">
+      <app-icon name="search" />
+      <input
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search devices, IP, MAC…"
+        aria-label="Search devices"
+        [value]="query()"
+        (input)="setQuery($event)"
+      />
+    </div>
+    @if (!outside()) {
+      <div class="filters" role="group" aria-label="Filter devices">
+        @for (p of pills; track p.key) {
+          @let warn = p.key === 'new' && counts().new > 0;
+          <button
+            type="button"
+            class="f"
+            [class.on]="filter() === p.key"
+            [class.warn]="warn"
+            [attr.aria-pressed]="filter() === p.key"
+            (click)="filter.set(p.key)"
+          >
+            @if (warn) {
+              <app-icon name="alert" />
+            }
+            {{ p.text }}
+            @if (hasSnapshot()) {
+              <b>{{ counts()[p.key] }}</b>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (stale()) {
+    <div class="stale-note" role="status">Showing the last known devices</div>
+  }
+
+  <table aria-labelledby="devices-heading">
+    <thead>
+      <tr>
+        <th scope="col">Device</th>
+        @if (two()) {
+          <th scope="col">Network</th>
+        }
+        <th scope="col">IP Address</th>
+        <th scope="col">MAC Address</th>
+        @if (!outside()) {
+          @if (!two()) {
+            <th scope="col">First seen</th>
+          }
+          <th scope="col">Last seen</th>
+        }
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        @for (n of skeletons; track n) {
+          <tr class="skeleton" aria-busy="true">
+            <td [attr.colspan]="columns()"><div class="sk"></div></td>
+          </tr>
+        }
+      } @else {
+        @for (r of rows(); track r.mac) {
+          @let d = r.device;
+          <tr
+            [attr.data-mac]="r.mac"
+            [class.new]="r.isNew"
+            [class.selected]="selectedMac() === r.mac"
+            [attr.aria-current]="selectedMac() === r.mac ? 'true' : null"
+            (click)="onRowClick($event, r.mac)"
+          >
+            <td class="dev">
+              <div class="who">
+                <app-icon [name]="r.icon" />
+                <div class="txt">
+                  <div class="a">
+                    <span class="nm" [title]="r.label"><bdi>{{ r.label }}</bdi></span>
+                    @if (d.isGateway) {
+                      <span class="b rt">ROUTER</span>
+                    }
+                    @if (r.ispRouter) {
+                      <span class="b guess">ISP ROUTER</span>
+                    }
+                    @if (r.isNew) {
+                      <span class="b new">NEW</span>
+                    }
+                    @if (r.guess) {
+                      <span class="b guess">EXTENDER?</span>
+                    }
+                    @if (d.isThisPc) {
+                      <span class="b me">THIS PC</span>
+                    }
+                    @if (d.randomizedMac) {
+                      <span class="b priv">PRIVATE MAC</span>
+                    }
+                  </div>
+                  <div class="v" [title]="r.subtitleTitle"><bdi>{{ r.subtitle }}</bdi></div>
+                </div>
+              </div>
+            </td>
+            @if (two()) {
+              <td>
+                @if (r.net; as n) {
+                  <span class="chip {{ n.cls }}">{{ n.text }}</span>
+                }
+              </td>
+            }
+            <td class="mono">{{ d.ip }}</td>
+            <td class="mono">{{ d.mac }}</td>
+            @if (!outside()) {
+              @if (!two()) {
+                <td class="muted" [title]="r.firstSeenTitle">{{ r.firstSeen }}</td>
+              }
+              <td class="muted" [title]="r.lastSeenTitle">{{ r.lastSeen }}</td>
+            }
+            <td class="act-cell">
+              <app-row-actions
+                [class.compact]="two()"
+                [device]="d"
+                [outside]="outside()"
+                [allowWake]="!r.guess"
+                [offline]="offline()"
+                [editOpen]="editMac() === r.mac"
+                (editToggle)="toggleEdit(r.mac)"
+                (editClosed)="closeEdit(r.mac)"
+              />
+            </td>
+          </tr>
+        }
+        @if (offlineRows().length > 0) {
+          <tr class="grp">
+            <th scope="rowgroup" colspan="6">{{ groupText() }}</th>
+          </tr>
+        }
+        @for (r of offlineRows(); track r.mac) {
+          @let d = r.device;
+          <tr class="off" [attr.data-mac]="r.mac">
+            <td class="dev">
+              <div class="who">
+                <app-icon [name]="r.icon" />
+                <div class="txt">
+                  <div class="a">
+                    <span class="nm" [title]="r.label"><bdi>{{ r.label }}</bdi></span>
+                    <span class="b off">OFFLINE</span>
+                    @if (d.randomizedMac) {
+                      <span class="b priv">PRIVATE MAC</span>
+                    }
+                  </div>
+                  <div class="v" [title]="r.subtitleTitle"><bdi>{{ r.subtitle }}</bdi></div>
+                </div>
+              </div>
+            </td>
+            @if (two()) {
+              <td>
+                @if (r.net; as n) {
+                  <span class="chip {{ n.cls }}">{{ n.text }}</span>
+                }
+              </td>
+            }
+            <td class="mono">{{ d.ip || '—' }}</td>
+            <td class="mono">{{ d.mac }}</td>
+            @if (!two()) {
+              <td class="muted" [title]="r.firstSeenTitle">{{ r.firstSeen }}</td>
+            }
+            <td class="muted" [title]="r.lastSeenTitle">{{ r.lastSeen }}</td>
+            <td class="act-cell">
+              <app-row-actions
+                [class.compact]="two()"
+                [device]="d"
+                [away]="true"
+                [offline]="offline()"
+                [editOpen]="editMac() === r.mac"
+                (editToggle)="toggleEdit(r.mac)"
+                (editClosed)="closeEdit(r.mac)"
+              />
+            </td>
+          </tr>
+        }
+        @if (noRows()) {
+          <tr>
+            <td [attr.colspan]="columns()" class="empty">{{ emptyText() }}</td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</section>

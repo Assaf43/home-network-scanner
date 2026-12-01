@@ -1,0 +1,16 @@
+<div class="banner" #banner role="group" aria-label="Outside view" tabindex="-1" (keydown.escape)="onEscape($event)">
+  <div class="line">
+    <app-icon name="alert" />
+    <span class="txt"><b>You are outside your home network.</b> This is a live look only: these devices are not saved, not marked as new, and your home list is untouched.</span>
+    @if (asking()) {
+      <span class="ask sp">
+        <span class="q">Remember this network as home?</span>
+        <button type="button" class="btn sm" [disabled]="network.answering()" (click)="confirm()">Yes, this is home</button>
+        <button #cancelButton type="button" class="btn ghost sm" [disabled]="network.answering()" (click)="cancel()">Cancel</button>
+      </span>
+    } @else if (canRemember()) {
+      <button #homeButton type="button" class="btn ghost sm sp" (click)="open()"><app-icon name="trust" />This is my home network</button>
+    }
+  </div>
+  <p class="err" role="status">{{ failure() }}</p>
+</div>
