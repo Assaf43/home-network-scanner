@@ -57,14 +57,16 @@ npm install
 npm run tauri dev
 ```
 
-A release build without an installer:
+A release build with a Windows setup file:
 
 ```powershell
 cd dev
-npm run tauri build -- --no-bundle
+npm run tauri build
 ```
 
-The program is then `dev/src-tauri/target/release/HomeNetworkScanner.exe`. It needs the file `resources/oui.csv` next to it.
+The setup file is written to `dev/src-tauri/target/release/bundle/nsis/`. The first build downloads the NSIS packaging tool.
+
+To build only the program, without a setup file, add `-- --no-bundle`. The program is then `dev/src-tauri/target/release/HomeNetworkScanner.exe`, and it needs the file `resources/oui.csv` next to it.
 
 ## Tests
 
@@ -86,7 +88,7 @@ The core has about 380 Rust tests and the interface about 850 tests (Vitest). Al
 - A device is seen only while it is on the same subnet as this PC. Devices behind another router are seen only if this PC is also connected to that router's network.
 - Phones often use a randomized hardware address per network. Such a device is marked PRIVATE MAC and its maker cannot be known.
 - The type of a device (TV, phone, printer) is not detected. You set it yourself.
-- There is no installer and the program file is not signed, so Windows shows a warning the first time it runs.
+- The setup file and the program are not signed, so Windows shows a warning the first time they run.
 
 ## Built with
 
