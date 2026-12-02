@@ -228,7 +228,7 @@ describe('NetworkQuestionComponent', () => {
       expect(value('Internet line')).toBeUndefined();
     });
 
-    it('a new router on the same internet line says so (bold part as in the mockup)', () => {
+    it('a new router on the same internet line says so (the matching part in bold)', () => {
       open(makeNewRouterQuestion({ looksLikeHomeReason: 'line', internetLine: 'same' }));
       expect(title()).toBe('Is this your home network?');
       expect(line()).toBe("The router is new to the app, but the internet line is the same as your home's.");

@@ -2,7 +2,7 @@ import { NetworkFacts, Snapshot } from '../core/models';
 import { plural, present } from '../core/text';
 import { IconName } from '../ui/icon.component';
 
-/** What the four KPI cards show in an Outside look (away-mode mockup, section 2). */
+/** What the four KPI cards show in an Outside look. */
 export interface OutsideCards {
   devices: { title: string; subtitle: string };
   /** `name` (from outside the app: render in `<bdi>`) wins over `text` when set. */

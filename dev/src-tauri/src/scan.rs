@@ -53,7 +53,7 @@ pub struct AppState {
     pub upstream_probe: Mutex<Option<ProbeMemo>>,
     /// The networks the last home scan of this run covered, for Ping and Wake. Never stored.
     pub home_networks: Mutex<Option<ScannedHome>>,
-    /// A second network found behind the main router (ruling Q3-b) and the primary network it was
+    /// A second network found behind the main router (downstream) and the primary network it was
     /// found on: not swept again on that primary network during this run. Never stored.
     pub downstream_secondary: Mutex<Option<DownstreamSecondary>>,
     /// The gateway MACs of the second networks the owner answered "No" for during this run
@@ -549,7 +549,8 @@ pub async fn run_scan(
     }
 
     // A second network whose router is a device of the primary network is behind the main router
-    // (ruling Q3-b): dropped like a lost one, and not swept again on this primary network.
+    // (downstream, not a second home network): dropped like a lost one, and not swept again on this
+    // primary network.
     let (secondary, downstream) = drop_downstream(secondary, &neighbors, &pc_macs);
     if let Some(gateway_mac) = downstream {
         *state.downstream_secondary.lock().map_err(|_| "STATE: downstream lock poisoned".to_string())? =
@@ -1310,7 +1311,7 @@ mod tests {
 
     #[test]
     fn a_second_network_behind_the_main_router_writes_the_primary_network_alone() {
-        // Reversed setup (ruling Q3-b): the second adapter's router (A8:..:07) is a device of the
+        // Reversed setup (downstream): the second adapter's router (A8:..:07) is a device of the
         // primary network. It is linked (here by proof) and swept, then dropped before writing.
         let down: MacAddr = "A8:00:00:00:00:07".parse().unwrap();
         let lan = wifi_adapter("10.1.0.30", "10.1.0.1");
@@ -1387,12 +1388,12 @@ mod tests {
         assert_eq!(rows(&store), before, "nothing written");
     }
 
-    // ---- Task 9: proof and changes per network ----
+    // ---- proof and changes per network ----
 
     #[test]
     fn an_upstream_network_without_proof_is_neither_swept_nor_stored() {
-        // Review Focus 11: the second adapter's gateway IP is the hop, but the main router is not
-        // in that adapter's neighbor rows. Nothing of it is shown, stored or remembered.
+        // An IP match alone is no proof: the second adapter's gateway IP is the hop, but the main
+        // router is not in that adapter's neighbor rows. Nothing of it is shown, stored or remembered.
         let (single, double) = (home_store(), home_store());
         let alone = finish_scan(ScanKind::Home, home_inputs(4_000), &cafe_oui(), &single, 3, MAIN).unwrap();
         let wifi = wifi_adapter("192.168.1.30", "192.168.1.1");
@@ -1425,7 +1426,7 @@ mod tests {
         assert!(snap.changes.joined.is_empty());
     }
 
-    // ---- forget must stick (Task 14) ----
+    // ---- forget must stick ----
 
     use crate::commands::{record_network_answer, record_second_answer};
     use crate::network::{decide_place, Answer, NETWORK_CHANGED};
@@ -1682,7 +1683,8 @@ mod tests {
         let networks = Mutex::new(None);
         record_home_networks(&store, &networks, Some(record_with_isp(Some(ISP)))).unwrap();
         assert_eq!(*networks.lock().unwrap(), Some(ScannedHome { primary_key: MAIN.into(), secondary: None }));
-        // an unreadable gateway MAC while a router is forgotten is left out too (R-F4)
+        // an unreadable gateway MAC while a router is forgotten is left out too (it cannot be told
+        // apart from the forgotten one)
         record_home_networks(&store, &networks, Some(record_with_isp(None))).unwrap();
         assert_eq!(networks.lock().unwrap().as_ref().and_then(|h| h.secondary.clone()), None);
         // another router forgotten: a readable second network stays

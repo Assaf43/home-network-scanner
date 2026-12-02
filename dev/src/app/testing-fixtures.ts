@@ -271,7 +271,7 @@ export function makeSecondNetwork(over: Partial<SecondNetworkQuestion> = {}): Se
 }
 
 /**
- * The café of the away-mode mockup as an Outside look: router, this PC, makers, two private MACs
+ * A made-up café network as an Outside look: router, this PC, makers, two private MACs
  * and one device with no maker. Made-up MACs; every device as Rust sends it outside (no name,
  * no type, known, first seen = last seen = takenAt).
  */

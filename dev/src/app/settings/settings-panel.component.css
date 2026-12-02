@@ -1,4 +1,4 @@
-/* The Settings panel, from section 2 of the approved lock-and-settings mockup (`.pop`). */
+/* The Settings panel (`.pop`): the lock switch and the home networks with Forget. */
 :host {
   display: block;
 }
@@ -77,7 +77,7 @@ h2 app-icon {
   color: var(--warn);
 }
 
-/* The lock switch: the mockup's on look; off is the same track in the border colour. */
+/* The lock switch: on is an accent-blue track; off is the same track in the border colour. */
 .switchy {
   position: relative;
   flex: none;

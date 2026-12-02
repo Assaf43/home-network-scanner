@@ -6,7 +6,7 @@ describe('wirePath', () => {
   it('runs a cubic curve from the bottom centre of `from` to the top centre of `to`', () => {
     const from = { left: 100, top: 10, width: 300, height: 70 }; // bottom centre (250, 80)
     const to = { left: 20, top: 144, width: 128, height: 90 }; // top centre (84, 144)
-    // Control points sit at the vertical midpoint (112), as in the mockup's wire().
+    // Both control points sit at the vertical midpoint (112).
     expect(wirePath(from, to)).toBe('M250 80 C250 112 84 112 84 144');
   });
 

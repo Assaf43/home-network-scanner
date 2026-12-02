@@ -11,7 +11,7 @@ export interface Box {
 export const DEVICES_PER_ROW = 8;
 
 /**
- * The mockup's wire: a cubic curve from the bottom centre of `from` to the top centre of `to`,
+ * One wire: a cubic curve from the bottom centre of `from` to the top centre of `to`,
  * both control points at the vertical midpoint: "M x1 y1 C x1 m x2 m x2 y2".
  */
 export function wirePath(from: Box, to: Box): string {
@@ -71,7 +71,7 @@ export interface WireLayout {
 }
 
 /**
- * The tree's wires (mockup `draw()`). One network: Internet → router (`root`), router → each card.
+ * The tree's wires. One network: Internet → router (`root`), router → each card.
  * With the ISP router: Internet → ISP router and ISP router → its devices in violet (`c-isp`),
  * ISP router → main router (`root`), then the main router → its cards as before.
  */

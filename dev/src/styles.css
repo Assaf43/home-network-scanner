@@ -1,4 +1,4 @@
-/* Design tokens and shared classes, copied from the approved dashboard mockup. */
+/* Design tokens and shared classes of the dashboard. */
 :root {
   --bg: #0b0f19;
   --surface: #111827;
@@ -107,14 +107,14 @@ svg.i.spin {
   border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
-/* Outside mode (away-mode mockup `.pill.out`): the warn colours, never with a pulsing dot. */
+/* Outside mode (`.pill.out`): the warn colours, never with a pulsing dot. */
 .pill.out {
   color: var(--warn);
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
-/* Home kept while the router does not answer (lock-and-settings mockup `.pill.silent`): warn colours, no dot. */
+/* Home kept while the router does not answer (`.pill.silent`): warn colours, no dot. */
 .pill.silent {
   color: var(--warn);
   background: rgba(245, 158, 11, 0.12);
@@ -171,7 +171,7 @@ svg.i.spin {
   border-color: rgba(16, 185, 129, 0.5);
 }
 
-/* The ISP router's network (full-network mockup). */
+/* The ISP router's network: violet. */
 .chip.isp {
   color: #c4b5fd;
   border-color: rgba(167, 139, 250, 0.5);

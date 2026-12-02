@@ -14,7 +14,7 @@
   </div>
   <div class="gap-s"></div>
   @if (two(); as t) {
-    <!-- Two networks (full-network mockup `full`): the ISP router, then its devices beside the main router. -->
+    <!-- Two networks: the ISP router, then its devices beside the main router. -->
     <div class="tier">
       <app-isp-router
         [node]="t.node"
@@ -56,7 +56,7 @@
       </div>
     }
   } @else if (dashedNode(); as ghost) {
-    <!-- Only the ISP router found (mockup `fallback`): dashed, no maker, no state dot. -->
+    <!-- Only the ISP router found (its network not scanned): dashed, no maker, no state dot. -->
     <div class="tier">
       <app-isp-router [node]="ghost" [ghost]="true" />
     </div>

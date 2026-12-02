@@ -16,7 +16,7 @@ import { NetworkService } from '../core/network.service';
 import { IconComponent } from '../ui/icon.component';
 
 /**
- * The line under the header in Outside mode (away-mode mockup `.banner`). Its button asks, in
+ * The line under the header in Outside mode (`.banner`). Its button asks, in
  * place, whether to remember this network as home; only `Yes, this is home` sends anything.
  */
 @Component({

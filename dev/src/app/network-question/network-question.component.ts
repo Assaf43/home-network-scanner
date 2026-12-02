@@ -49,7 +49,7 @@ export function internetLineRow(line: InternetLine): FactRow | null {
   return null;
 }
 
-/** The facts list of the mockup, leaving out what is not known. */
+/** The facts list of the question, leaving out what is not known. */
 export function factRows(f: NetworkFacts, line: InternetLine = 'unknown'): FactRow[] {
   const rows: FactRow[] = [];
   const row = (key: string, value: string, more: Partial<FactRow> = {}) => rows.push(fact(key, value, more));

@@ -27,7 +27,7 @@ export function routerLine(r: HomeRouter): { maker: string; line: string } {
 }
 
 /**
- * The Settings panel (section 2 of the lock-and-settings mockup): the lock switch and the home
+ * The Settings panel: the lock switch and the home
  * networks with Forget. It loads the lock state and the list every time it opens.
  */
 @Component({

@@ -59,7 +59,7 @@ export class RowActionsComponent {
    * would save something or are refused outside.
    */
   readonly outside = input(false);
-  /** False: no Wake-on-LAN on this row (a likely range extender, as the mockup). */
+  /** False: no Wake-on-LAN on this row (the EXTENDER? guess: a likely range extender). */
   readonly allowWake = input(true);
   /** Whether this row's Edit Name popover is open (the table keeps at most one open). */
   readonly editOpen = input(false);

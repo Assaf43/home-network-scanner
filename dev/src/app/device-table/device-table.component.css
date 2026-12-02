@@ -258,7 +258,7 @@ td.dev {
   border: 1px solid rgba(56, 189, 248, 0.5);
 }
 
-/* ISP ROUTER and EXTENDER? (full-network mockup `.b.guess`): a violet outline. */
+/* ISP ROUTER and EXTENDER?: a violet outline, the colour of the ISP router's network. */
 .b.guess {
   color: #c4b5fd;
   border: 1px solid rgba(167, 139, 250, 0.5);
@@ -301,7 +301,7 @@ td.dev {
   }
 }
 
-/* ---- two networks (full-network mockup `#view-b`): compact cells; the table never outgrows its panel ---- */
+/* ---- two networks: compact cells; the table never outgrows its panel ---- */
 .nets th,
 .nets td {
   padding-inline: 10px;

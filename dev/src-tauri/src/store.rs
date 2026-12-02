@@ -192,7 +192,7 @@ impl Store {
         // Databases created before "changes per network" have no subnets column; their scans
         // keep NULL there (`changes::session_changes` treats them by the addresses they recorded).
         add_column_if_missing(&conn, "scans", "subnets", "TEXT")?;
-        // R-F6: a router is never both home and forgotten; forgotten wins. An older build that does
+        // A router is never both home and forgotten; forgotten wins. An older build that does
         // not know `forgotten_routers` may have re-added one; on a healthy database this deletes
         // nothing.
         conn.execute_batch(
@@ -1128,7 +1128,7 @@ mod tests {
     }
     const LOCAL: Ipv4Addr = Ipv4Addr::new(192, 168, 50, 20);
 
-    /// The single home network of Part 1: 192.168.50.0/24 behind `gateway`.
+    /// A single home network (no second network): 192.168.50.0/24 behind `gateway`.
     fn home(gateway: Option<&str>) -> Vec<HomeSubnet> {
         vec![HomeSubnet { id: 0, local_ip: LOCAL, prefix_len: 24, gateway_ip: gateway.map(str::to_string) }]
     }
@@ -1439,7 +1439,7 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
-    // ---- changes per network (Task 9, item 4) ----
+    // ---- changes per network ----
 
     fn lan() -> Subnet {
         Subnet::of(Ipv4Addr::new(192, 168, 50, 0), 24)
@@ -1524,7 +1524,7 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
-    // ---- the home public IP (Task 9, item 1) ----
+    // ---- the home public IP ----
 
     #[test]
     fn the_home_public_ip_is_the_newest_scan_that_has_one() {
@@ -1536,7 +1536,7 @@ mod tests {
         assert_eq!(s.home_public_ip().unwrap().as_deref(), Some("203.0.113.9"));
     }
 
-    // ---- settings, home router rows, forgetting a router (Task 10) ----
+    // ---- settings, home router rows, forgetting a router ----
 
     #[test]
     fn the_lock_is_off_on_a_fresh_database_and_settings_round_trip() {
@@ -1585,7 +1585,7 @@ mod tests {
         s.add_home_router_by_owner("A8:00:00:00:00:01", 50).unwrap();
         s.add_home_router_by_owner("A8:00:00:00:00:02", 60).unwrap();
         s.set_setting("other", "x").unwrap();
-        // (the forgotten_routers record is Task 14's, tested on its own)
+        // (the forgotten_routers record is tested on its own, under "forget must stick")
         let others = |s: &Store| -> Vec<String> {
             s.dump().into_iter().filter(|r| !r.starts_with("home_routers:") && !r.starts_with("forgotten_routers:")).collect()
         };
@@ -1602,7 +1602,7 @@ mod tests {
         assert_eq!(others(&s), before);
     }
 
-    // ---- forget must stick (Task 14) ----
+    // ---- forget must stick ----
 
     #[test]
     fn forgetting_records_the_router_as_forgotten_and_touches_nothing_else() {
@@ -1688,7 +1688,7 @@ mod tests {
 
     #[test]
     fn opening_removes_a_home_row_whose_router_is_forgotten_and_nothing_else() {
-        // R-F6: an older build may have re-added a forgotten router; forgotten wins
+        // a router is never both home and forgotten, but an older build may have re-added one; forgotten wins
         let path = std::env::temp_dir().join(format!("network_orbit_overlap_test_{}.db", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let before = {

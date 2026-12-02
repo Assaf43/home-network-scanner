@@ -5,7 +5,7 @@ import { Device } from '../core/models';
 import { IconComponent, IconName } from '../ui/icon.component';
 import { outsideLabel, safeLabel } from './device-order';
 
-/** The wire class to this card (mockup `drawWires`); `c-isp`: from the ISP router. */
+/** The wire class to this card: `c-warn` a new device, `c-accent` this PC, `c-isp` from the ISP router. */
 export type WireClass = '' | 'c-warn' | 'c-accent' | 'c-isp';
 
 /** Everything one device card shows, computed once per snapshot. */
@@ -53,7 +53,7 @@ export function toCard(d: Device, outside = false, upstream: UpstreamMark | null
         : guess
           ? ({ cls: 'guess', text: 'EXTENDER?' } as const)
           : null;
-  // NEW keeps its corner; a new guess also shows EXTENDER? at the start corner (ruling T7-e).
+  // NEW keeps its corner; a new guess also shows EXTENDER? at the start corner, so both tags show.
   const startTag = isNew && guess ? ({ cls: 'guess', text: 'EXTENDER?' } as const) : null;
   const states = [
     isNew && 'new device',
@@ -78,7 +78,7 @@ export function toCard(d: Device, outside = false, upstream: UpstreamMark | null
   };
 }
 
-/** One device in the topology (mockup `devCard()`), as a toggle-style button. */
+/** One device in the topology, as a toggle-style button. */
 @Component({
   selector: 'app-device-card',
   imports: [IconComponent],

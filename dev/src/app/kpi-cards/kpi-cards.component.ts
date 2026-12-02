@@ -56,7 +56,7 @@ function firstLabels(labels: string[]): { labels: string[]; more: number } {
   return { labels: labels.slice(0, MAX_LABELS), more: Math.max(0, labels.length - MAX_LABELS) };
 }
 
-/** The row of four KPI cards above the topology (mockup Stage A `.kpis`). */
+/** The row of four KPI cards above the topology (`.kpis`). */
 @Component({
   selector: 'app-kpi-cards',
   imports: [IconComponent],

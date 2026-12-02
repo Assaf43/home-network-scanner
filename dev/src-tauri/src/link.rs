@@ -342,7 +342,7 @@ pub fn unforgotten_record(record: ScannedHome, forgotten: &[String]) -> Option<S
     Some(ScannedHome { primary_key: record.primary_key, secondary })
 }
 
-/// Ruling Q3-b: a second network is behind the main router (downstream), not in front of it, when
+/// A second network is behind the main router (downstream), not in front of it, when
 /// its gateway's MAC (`gateway_mac`, as read at the start) is seen as a device on the primary
 /// network in this scan (`primary`: the primary adapter's neighbor rows after the sweep), not
 /// counting this PC's own MACs (`pc_macs`, compared without case). An unknown gateway MAC cannot
@@ -555,7 +555,7 @@ mod tests {
 
     #[test]
     fn an_ip_match_alone_never_links_it_asks() {
-        // Review Focus 11: the gateway IP is the hop, but the main router is not seen there
+        // an IP match alone is no proof: the gateway IP is the hop, but the main router is not seen there
         let home = routers(&[MAIN]);
         let c = ctx(&home, Some("192.168.1.1"), &[]);
         let strangers = || nb_list(&[("192.168.1.1", ISP), ("192.168.1.9", "A8:00:00:00:01:09")]);
@@ -634,7 +634,7 @@ mod tests {
         assert_eq!(second_network_decision(&c, ip("192.168.1.1"), Some(mac(ISP)), Vec::new), SecondDecision::Ask);
     }
 
-    // ---- a forgotten router (Task 14) ----
+    // ---- a forgotten router ----
 
     #[test]
     fn a_forgotten_router_with_the_proof_is_asked_about_not_linked() {
@@ -765,7 +765,8 @@ mod tests {
         // its router forgotten (any case): dropped
         assert_eq!(keep(drop_forgotten(Some(inputs(Some(ISP))), &routers(&[ISP]))), None);
         assert_eq!(keep(drop_forgotten(Some(inputs(Some(ISP))), &routers(&[&ISP.to_lowercase()]))), None);
-        // another router forgotten: a readable MAC is kept, an unreadable one is dropped (R-F4)
+        // another router forgotten: a readable MAC is kept, an unreadable one is dropped (it cannot be
+        // told apart from the forgotten one)
         let other = routers(&["A8:00:00:00:05:01"]);
         assert_eq!(keep(drop_forgotten(Some(inputs(Some(ISP))), &other)), Some(Some(mac(ISP))));
         assert_eq!(keep(drop_forgotten(Some(inputs(None)), &other)), None);
@@ -790,7 +791,8 @@ mod tests {
         // the second network's router forgotten (any case): the second network goes
         assert_eq!(unforgotten_record(record(Some(Some(ISP))), &routers(&[ISP])), Some(record(None)));
         assert_eq!(unforgotten_record(record(Some(Some(ISP))), &routers(&[&ISP.to_lowercase()])), Some(record(None)));
-        // another router forgotten: a readable second network stays, an unreadable one goes (R-F4)
+        // another router forgotten: a readable second network stays, an unreadable one goes (it cannot
+        // be told apart from the forgotten one)
         let other = routers(&["A8:00:00:00:05:01"]);
         assert_eq!(unforgotten_record(record(Some(Some(ISP))), &other), Some(record(Some(Some(ISP)))));
         assert_eq!(unforgotten_record(record(Some(None)), &other), Some(record(None)));
@@ -1250,7 +1252,7 @@ mod tests {
         assert_eq!(scanned_home(MAIN, None), ScannedHome { primary_key: MAIN.into(), secondary: None });
     }
 
-    // ---- a second network behind the main router (ruling Q3-b) ----
+    // ---- a second network behind the main router (downstream) ----
 
     fn nb(ip_text: &str, m: &str) -> Neighbor {
         Neighbor { ip: ip(ip_text), mac: mac(m) }

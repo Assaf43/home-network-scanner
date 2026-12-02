@@ -584,7 +584,7 @@ mod tests {
         }
     }
 
-    /// A made-up two-network home snapshot (the shape Task 7 draws).
+    /// A made-up two-network home snapshot (the ISP router's network with the main router behind it).
     fn two_network_snapshot() -> Snapshot {
         let mut main_router = device("A8:00:00:00:00:01", "192.168.50.1", 0);
         main_router.is_gateway = true;

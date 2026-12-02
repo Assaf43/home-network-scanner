@@ -494,7 +494,7 @@ describe('KpiCardsComponent', () => {
       return { ...r, cards, part, icon };
     }
 
-    it('shows the four Outside cards of the mockup (café: public, open Wi-Fi)', () => {
+    it('shows the four Outside cards (café: public, open Wi-Fi)', () => {
       goOutside();
       const { el, cards, part } = view();
       expect(cards().length).toBe(4);
@@ -571,7 +571,7 @@ describe('KpiCardsComponent', () => {
       expect(cards()[1].querySelector('.t b')).toBeNull();
     });
 
-    it('the card icons follow the mockup', () => {
+    it('the card icons are online, wifi, alert and pc', () => {
       goOutside();
       const { cards } = view();
       const markup = (i: number) => cards()[i].querySelector('.ic svg')?.innerHTML;

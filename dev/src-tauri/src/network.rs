@@ -1293,7 +1293,7 @@ mod tests {
 
     #[test]
     fn this_pc_alone_does_not_make_a_network_look_like_home() {
-        // Part 1 counted this PC as here: one remembered device plus the PC looked like home.
+        // This PC once counted as here: one remembered device plus the PC looked like home.
         let facts = build_facts(ConnectionKind::Wifi, None, Some(mac(OTHER_GW)), &oui(), OsFacts::default());
         let store = routers(&["AA:00:00:00:00:01", "AA:00:00:00:00:02", "AA:00:00:00:00:03"]);
         let neighbors = vec![n("10.0.0.5", "AA:00:00:00:00:01")];

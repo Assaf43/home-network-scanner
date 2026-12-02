@@ -1,4 +1,4 @@
-/* Device card: values copied from the approved mockup's `.dev` and `.tag` rules. */
+/* Device card: the card (`.dev`) and its corner tags (`.tag`). */
 :host {
   display: block;
   flex: none;
@@ -62,7 +62,7 @@
   color: var(--text-3);
 }
 
-/* On the ISP router's network (full-network mockup `.dev.ispdev`); the styles below win over it. */
+/* On the ISP router's network (`.dev.ispdev`); the styles below win over it. */
 .dev.ispdev {
   border-color: rgba(167, 139, 250, 0.28);
 }

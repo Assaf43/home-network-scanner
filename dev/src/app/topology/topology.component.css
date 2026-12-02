@@ -1,4 +1,4 @@
-/* Topology panel: values copied from the approved mockup's Stage A rules. */
+/* Topology panel: the network tree, its nodes, rows and wires. */
 :host {
   display: block;
 }
@@ -150,7 +150,7 @@ button.node {
   min-width: 300px;
 }
 
-/* Outside (away-mode mockup `.node.plain`): a neutral border, no glow, a grey icon. */
+/* Outside (`.node.plain`): a neutral border, no glow, a grey icon. */
 .node.router.plain {
   border-color: var(--border-2);
   box-shadow: none;
@@ -273,7 +273,7 @@ button.node {
   opacity: 0.6;
 }
 
-/* ---- two networks and the dashed ISP router (full-network mockup); the ISP node has its own component ---- */
+/* ---- two networks and the dashed ISP router; the ISP node has its own component ---- */
 .wires path.c-isp {
   stroke: #a78bfa;
   filter: drop-shadow(0 0 4px rgba(167, 139, 250, 0.5));

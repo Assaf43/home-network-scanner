@@ -189,7 +189,7 @@ describe('DeviceTableComponent', () => {
   });
 
   describe('rows', () => {
-    it('has the six columns of the mockup', () => {
+    it('has its six columns', () => {
       setSnapshot();
       const { el, clean } = render();
       expect(Array.from(el.querySelectorAll('thead th')).map((th) => clean(th.textContent))).toEqual([
@@ -1221,7 +1221,7 @@ describe('DeviceTableComponent', () => {
       expect(acts(ACME)).toEqual(['Edit Name', 'Ping', 'Wake-on-LAN']);
     });
 
-    it('actions: a row with the EXTENDER? guess offers no Wake-on-LAN (as the mockup); back once a type is set', () => {
+    it('actions: a row with the EXTENDER? guess offers no Wake-on-LAN; back once a type is set', () => {
       setTwo({ devices: withDevice(GUESS, { known: false }) });
       const { row, clean, fixture } = render();
       const acts = () => Array.from(row(GUESS).querySelectorAll('.acts > button, .acts .edit-wrap > button')).map((b) => clean(b.textContent));

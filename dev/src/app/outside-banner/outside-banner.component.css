@@ -1,4 +1,4 @@
-/* The Outside banner, copied from section 2 of the approved away-mode mockup (`.banner`). */
+/* The Outside banner (`.banner`), the line under the header in Outside mode. */
 :host {
   display: block;
 }
@@ -25,7 +25,7 @@
   gap: 10px;
 }
 
-/* Every icon in the banner is warn-coloured, the button's trust icon included (mockup `.banner svg.i`). */
+/* Every icon in the banner is warn-coloured, the button's trust icon included. */
 .banner app-icon {
   color: var(--warn);
 }

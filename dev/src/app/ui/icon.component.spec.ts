@@ -17,7 +17,7 @@ function render(name: string): SVGElement {
 }
 
 describe('IconComponent', () => {
-  it('renders an svg.i with the mockup path data for a known name', () => {
+  it('renders an svg.i with its path data for a known name', () => {
     const svg = render('router');
     expect(svg.getAttribute('class')).toBe('i');
     expect(svg.getAttribute('viewBox')).toBe('0 0 24 24');

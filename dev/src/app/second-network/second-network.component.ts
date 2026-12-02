@@ -21,7 +21,7 @@ import {
 } from '../network-question/network-question.component';
 import { IconComponent } from '../ui/icon.component';
 
-/** The facts of the second-network dialog (section 4 of the lock-and-settings mockup). */
+/** The facts of the second-network dialog; an unknown internet line is left out. */
 export function secondFactRows(q: SecondNetworkQuestion): FactRow[] {
   const rows = [networkRow(q.name, q.connection), routerRow(q.gatewayIp)];
   const line = internetLineRow(q.internetLine);

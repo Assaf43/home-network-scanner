@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 /**
- * Inline SVG path data copied from the approved mockup's `I` table.
+ * Inline SVG path data, one entry per icon name.
  * Trusted, static markup owned by this file; never built from user or network data.
  */
 const ICON_MARKUP = {

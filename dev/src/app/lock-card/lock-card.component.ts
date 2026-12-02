@@ -15,8 +15,8 @@ import { NetworkService } from '../core/network.service';
 import { IconComponent } from '../ui/icon.component';
 
 /**
- * The card shown instead of the app while it is locked (section 1 of the lock-and-settings
- * mockup). Nothing else is rendered: the dashboard is not in the DOM behind it.
+ * The card shown instead of the app while it is locked. Nothing else is rendered: the dashboard
+ * is not in the DOM behind it.
  */
 @Component({
   selector: 'app-lock-card',

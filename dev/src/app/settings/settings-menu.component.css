@@ -1,4 +1,4 @@
-/* The gear button (`.icon-btn`) of the lock-and-settings mockup and the anchor of its panel. */
+/* The gear button (`.icon-btn`) and the anchor of its Settings panel. */
 :host {
   position: relative;
   flex: none;

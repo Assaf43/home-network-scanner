@@ -1,5 +1,5 @@
-/* The ISP router node and its side chip (full-network mockup `.node.isp`, `.anchor`, `.side-chip`).
-   The node base repeats the topology's `.node` rules (Stage A mockup) for this component's view. */
+/* The ISP router node and its side chip (`.node.isp`, `.anchor`, `.side-chip`).
+   The node base repeats the topology's `.node` rules for this component's view. */
 :host {
   position: relative;
   display: inline-flex;

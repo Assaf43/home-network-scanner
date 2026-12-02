@@ -1,4 +1,4 @@
-/* KPI row: values copied from the approved mockup's `.kpis` / `.kpi` rules. */
+/* KPI row: the `.kpis` grid and its `.kpi` cards. */
 :host {
   display: block;
 }
@@ -74,7 +74,7 @@
   border-color: rgba(245, 158, 11, 0.32);
 }
 
-/* Outside: a public network or an open Wi-Fi (away-mode mockup `.kpi.pub`). */
+/* Outside: a public network or an open Wi-Fi (`.kpi.pub`) gets a warn-coloured card. */
 .kpi.pub {
   border-color: rgba(245, 158, 11, 0.4);
 }

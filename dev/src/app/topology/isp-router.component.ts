@@ -18,7 +18,7 @@ export interface IspChip {
 }
 
 /**
- * The ISP router node of the network tree (full-network mockup `ispNode()`), with its side chip.
+ * The ISP router node of the network tree, with its side chip.
  * `ghost`: the dashed node of a router whose network is not scanned (no maker, no state dot).
  * The host is the anchor the topology measures (`.isp-anchor`); its own styles live here so the
  * topology's styles stay as they were.

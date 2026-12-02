@@ -220,7 +220,7 @@ describe('TopologyComponent', () => {
       expect(cards().map((c) => c.querySelector('.sub')?.textContent?.trim())).not.toContain('192.168.50.1');
     });
 
-    it('marks new, this PC and private MAC cards with the mockup tags and classes', () => {
+    it('marks new, this PC and private MAC cards with their tags and classes', () => {
       const { card, cards } = render();
       const pc = card('Office PC');
       expect(pc.classList.contains('me')).toBe(true);
@@ -336,7 +336,7 @@ describe('TopologyComponent', () => {
       expect(rows[0].querySelectorAll('.dev').length).toBe(8);
     });
 
-    it('wraps 20 devices into rows of 8, 8 and 4 with the mockup gaps', () => {
+    it('wraps 20 devices into rows of 8, 8 and 4 with gaps between them', () => {
       setDevices(manyDevices(20));
       const { el, labels } = render();
       const rows = Array.from(el.querySelectorAll('.row.devices'));
@@ -475,7 +475,7 @@ describe('TopologyComponent', () => {
       });
     }
 
-    it('draws Internet→router (root) and router→each card with the mockup classes', async () => {
+    it('draws Internet→router (root) and router→each card with their wire classes', async () => {
       fakeLayout();
       setDevices(makeHomeDevices());
       const { fixture, el } = render();

@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn the_second_question_says_truthfully_whether_the_main_router_is_seen_there() {
-        // a forgotten router's network can show the main router (Task 14, R-F5)
+        // a forgotten router's network can show the main router too: the flag is passed on as given
         let isp: MacAddr = "A8:00:00:00:01:01".parse().unwrap();
         let facts = || build_facts(ConnectionKind::Wifi, Some("192.168.1.1".parse().unwrap()), Some(isp), &oui(), OsFacts::default());
         assert!(build_second_question(facts(), isp, InternetLine::Same, true, true).main_router_seen);
