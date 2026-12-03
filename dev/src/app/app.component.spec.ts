@@ -174,6 +174,98 @@ describe('AppComponent', () => {
     });
   });
 
+  describe('the lock notice', () => {
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    function render() {
+      const fixture = TestBed.createComponent(AppComponent);
+      document.body.appendChild(fixture.nativeElement);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const order = () => Array.from((el.querySelector('main.app') as HTMLElement).children).map((c) => c.tagName.toLowerCase());
+      return { fixture, el, order };
+    }
+
+    async function settle(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
+      for (let i = 0; i < 3; i++) {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      }
+      fixture.detectChanges();
+    }
+
+    it('is shown directly under the header, as a status region, when the service wants it', () => {
+      network.lockNotice.set(true);
+      const { el, order } = render();
+      expect(order()).toEqual(['app-header', 'app-lock-notice', 'app-kpi-cards', 'app-topology', 'app-device-table', 'footer']);
+      expect(el.querySelector('main.app app-lock-notice [role="status"]')).not.toBeNull();
+    });
+
+    it('comes before the Outside banner', () => {
+      network.lockNotice.set(true);
+      network.place.set('outside');
+      network.snapshot.set(makeOutsideSnapshot());
+      const { order } = render();
+      expect(order().slice(0, 4)).toEqual(['app-header', 'app-lock-notice', 'app-outside-banner', 'app-kpi-cards']);
+    });
+
+    it('is not shown when the service does not want it, and goes when that changes', () => {
+      const { fixture, el } = render();
+      expect(el.querySelector('app-lock-notice')).toBeNull();
+      network.lockNotice.set(true);
+      fixture.detectChanges();
+      expect(el.querySelector('app-lock-notice')).not.toBeNull();
+      // The owner switched the lock off in Settings.
+      network.lockNotice.set(false);
+      fixture.detectChanges();
+      expect(el.querySelector('app-lock-notice')).toBeNull();
+    });
+
+    it('is not rendered while locked or while the lock is being checked', () => {
+      network.lockNotice.set(true);
+      network.access.set('locked');
+      const { fixture, el } = render();
+      expect(el.querySelector('app-lock-notice')).toBeNull();
+      network.access.set('checking');
+      fixture.detectChanges();
+      expect(el.querySelector('app-lock-notice')).toBeNull();
+    });
+
+    it('is inert with the rest while a question dialog is open', () => {
+      network.lockNotice.set(true);
+      network.place.set('unknown');
+      network.question.set(makeQuestion());
+      const { el } = render();
+      expect(el.querySelector('main.app[inert] app-lock-notice')).not.toBeNull();
+    });
+
+    it('Open Settings opens the Settings panel under the gear; the notice stays', async () => {
+      network.lockNotice.set(true);
+      const { fixture, el } = render();
+      const open = Array.from(el.querySelectorAll<HTMLButtonElement>('app-lock-notice button')).find(
+        (b) => b.textContent?.trim() === 'Open Settings',
+      )!;
+      open.focus();
+      open.click();
+      await settle(fixture);
+      expect(el.querySelector('app-settings-menu app-settings-panel [role="dialog"]')).not.toBeNull();
+      expect(el.querySelector('app-settings-menu button.icon-btn')?.getAttribute('aria-expanded')).toBe('true');
+      expect(el.querySelector('app-lock-notice')).not.toBeNull();
+    });
+
+    it('the × removes it', async () => {
+      network.lockNotice.set(true);
+      network.hideLockNotice.mockImplementation(() => network.lockNotice.set(false));
+      const { fixture, el } = render();
+      (el.querySelector('app-lock-notice button.x') as HTMLButtonElement).click();
+      await settle(fixture);
+      expect(network.hideLockNotice).toHaveBeenCalledTimes(1);
+      expect(el.querySelector('app-lock-notice')).toBeNull();
+    });
+  });
+
   describe('the network question', () => {
     function render() {
       const fixture = TestBed.createComponent(AppComponent);

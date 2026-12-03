@@ -3,6 +3,9 @@
 } @else if (access() === 'open') {
   <main class="app" [attr.inert]="asking() || askingSecond() ? '' : null">
     <app-header />
+    @if (lockNotice()) {
+      <app-lock-notice />
+    }
     @if (outside()) {
       <app-outside-banner />
     }

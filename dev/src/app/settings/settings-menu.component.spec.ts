@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NetworkService } from '../core/network.service';
 import { makeFakeNetwork, makeHomeRouters, makeQuestion, makeSecondNetwork } from '../testing-fixtures';
 import { SettingsMenuComponent } from './settings-menu.component';
+import { SettingsOpenerService } from './settings-opener.service';
 
 @Component({
   imports: [SettingsMenuComponent],
@@ -132,6 +133,28 @@ describe('SettingsMenuComponent', () => {
     network.question.set(makeQuestion());
     await settle();
     expect(panel()).toBeNull();
+  });
+
+  it('opens when asked from elsewhere (the lock notice); focus goes into the panel, Escape returns it to the gear', async () => {
+    const opener = TestBed.inject(SettingsOpenerService);
+    elsewhere().focus();
+    opener.requestOpen();
+    await settle();
+    expect(panel()).not.toBeNull();
+    expect(opener.openWanted()).toBe(false);
+    expect(gear().getAttribute('aria-expanded')).toBe('true');
+    expect(panel()!.contains(document.activeElement)).toBe(true);
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(gear());
+  });
+
+  it('a request while the panel is open keeps it open', async () => {
+    await openPanel();
+    TestBed.inject(SettingsOpenerService).requestOpen();
+    await settle();
+    expect(panel()).not.toBeNull();
   });
 
   it('closes when the second-network question opens', async () => {

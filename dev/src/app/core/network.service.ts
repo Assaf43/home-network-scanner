@@ -71,6 +71,13 @@ export class NetworkService {
   private readonly _secondNetwork = signal<SecondNetworkQuestion | null>(null, { equal: sameJson });
   private readonly _answeringSecond = signal(false);
   private readonly _routerSilent = signal(false);
+  /**
+   * This run's first `lock_state` said the lock is on, not locked and Windows cannot confirm the
+   * owner, so the app opened without the lock. Cleared once the app is locked in this run.
+   */
+  private readonly _openedWithoutLock = signal(false);
+  /** The owner hid the lock notice; lasts until the app is restarted. */
+  private readonly _lockNoticeHidden = signal(false);
   /** Set by `stop()`: a start or an unlock that settles afterwards opens nothing. */
   private stopped = false;
   private autoScanTimer: ReturnType<typeof setInterval> | null = null;
@@ -154,6 +161,28 @@ export class NetworkService {
    * by a successful home scan.
    */
   readonly routerSilent = this._routerSilent.asReadonly();
+  /**
+   * Show the notice that the lock is on but the app opened without it: this run's first
+   * `lock_state` (read by `start`) said on, not locked and unconfirmable, the latest reading still
+   * says on and unconfirmable, the app is open, and the owner has not hidden it. A run that opened
+   * through a confirmed unlock never shows it ("opened without the lock" would be untrue then).
+   */
+  readonly lockNotice = computed(() => {
+    const state = this._lockState();
+    return (
+      this._access() === 'open' &&
+      this._openedWithoutLock() &&
+      !this._lockNoticeHidden() &&
+      state !== null &&
+      state.enabled &&
+      !state.available
+    );
+  });
+
+  /** Hides the lock notice until the app is restarted (kept in memory only, never stored). */
+  hideLockNotice(): void {
+    this._lockNoticeHidden.set(true);
+  }
 
   /**
    * Runs one scan. Does nothing if a scan is already in flight, while the place is `unknown`,
@@ -576,6 +605,7 @@ export class NetworkService {
       this.enterLocked();
       return;
     }
+    this._openedWithoutLock.set(state !== null && state.enabled && !state.available);
     this.openApp();
   }
 
@@ -672,6 +702,8 @@ export class NetworkService {
     const wasLocked = this._access() === 'locked';
     this._access.set('locked');
     if (wasLocked) return;
+    // Whatever opens the app from now on goes through the lock.
+    this._openedWithoutLock.set(false);
     this._unlockFailed.set(false);
     this.stopAutoScan();
     this.placeEpoch++;

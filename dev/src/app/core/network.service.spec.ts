@@ -1634,6 +1634,113 @@ describe('NetworkService', () => {
       expect(service.access()).toBe('open');
       expect(service.snapshot()).toEqual(snapshotFixture);
     });
+
+    describe('the notice that the app opened without the lock', () => {
+      const unconfirmable: LockState = { enabled: true, locked: false, available: false };
+
+      async function startWith(first: () => Promise<LockState>) {
+        route({ lock_state: first, ...homeHandlers });
+        void service.start();
+        await vi.advanceTimersByTimeAsync(0);
+      }
+
+      /** A later reading of the lock in the same run (as the Settings panel makes it). */
+      async function laterReading(state: LockState) {
+        route({ lock_state: () => Promise.resolve(state), ...homeHandlers });
+        await service.refreshLockState();
+      }
+
+      it('is not wanted while the lock is still being checked', () => {
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('is wanted when the first reading says on, not locked and unconfirmable', async () => {
+        await startWith(() => Promise.resolve(unconfirmable));
+        expect(service.access()).toBe('open');
+        expect(service.lockNotice()).toBe(true);
+      });
+
+      it('stays wanted across later readings that still say on and unconfirmable', async () => {
+        await startWith(() => Promise.resolve(unconfirmable));
+        await laterReading({ ...unconfirmable });
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(service.lockNotice()).toBe(true);
+      });
+
+      it('first reading lock off: not wanted, even when a later reading says on and unconfirmable', async () => {
+        await startWith(() => Promise.resolve(off));
+        expect(service.lockNotice()).toBe(false);
+        await laterReading(unconfirmable);
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('first reading on and confirmable: not wanted, even when Windows later cannot confirm', async () => {
+        await startWith(() => Promise.resolve(opened));
+        expect(service.lockNotice()).toBe(false);
+        await laterReading(unconfirmable);
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('a failed first reading: not wanted, even when a later reading says on and unconfirmable', async () => {
+        await startWith(() => Promise.reject('STATE: boom'));
+        expect(service.access()).toBe('open');
+        await laterReading(unconfirmable);
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('opened through a confirmed unlock: not wanted when Windows later cannot confirm', async () => {
+        route({ lock_state: () => Promise.resolve(locked), unlock: () => Promise.resolve(answer(opened, 'verified')), ...homeHandlers });
+        void service.start();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(service.lockNotice()).toBe(false);
+        await service.unlock();
+        await vi.advanceTimersByTimeAsync(0);
+        await laterReading(unconfirmable);
+        expect(service.access()).toBe('open');
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('goes when a later reading says Windows can confirm now', async () => {
+        await startWith(() => Promise.resolve(unconfirmable));
+        await laterReading(opened);
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('goes when the owner switches the lock off', async () => {
+        await startWith(() => Promise.resolve(unconfirmable));
+        route({ set_lock_enabled: () => Promise.resolve(answer({ enabled: false, locked: false, available: false }, 'notNeeded')) });
+        await service.setLockEnabled(false);
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('hidden by the owner it stays hidden for the run, also after a later reading', async () => {
+        await startWith(() => Promise.resolve(unconfirmable));
+        service.hideLockNotice();
+        expect(service.lockNotice()).toBe(false);
+        await laterReading({ ...unconfirmable });
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('is not wanted while the app is locked', async () => {
+        await startWith(() => Promise.resolve(unconfirmable));
+        route({ network_place: () => Promise.reject('LOCKED') });
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(service.access()).toBe('locked');
+        expect(service.lockNotice()).toBe(false);
+      });
+
+      it('once the app was locked in this run, opening it again does not bring the notice back', async () => {
+        await startWith(() => Promise.resolve(unconfirmable));
+        route({ network_place: () => Promise.reject('LOCKED') });
+        await vi.advanceTimersByTimeAsync(60_000);
+        route({ unlock: () => Promise.resolve(answer(opened, 'verified')), ...homeHandlers });
+        await service.unlock();
+        await laterReading(unconfirmable);
+        expect(service.access()).toBe('open');
+        expect(service.lockNotice()).toBe(false);
+      });
+    });
   });
 
   describe('settings', () => {

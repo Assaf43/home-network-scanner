@@ -14,6 +14,7 @@ import {
 import { focusIsLost } from '../core/focus.service';
 import { NetworkService } from '../core/network.service';
 import { IconComponent } from '../ui/icon.component';
+import { SettingsOpenerService } from './settings-opener.service';
 import { SettingsPanelComponent } from './settings-panel.component';
 
 /**
@@ -54,6 +55,7 @@ export class SettingsMenuComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly opener = inject(SettingsOpenerService);
   private readonly gear = viewChild.required<ElementRef<HTMLButtonElement>>('gear');
 
   protected readonly open = signal(false);
@@ -62,6 +64,12 @@ export class SettingsMenuComponent {
     // The network questions are modal: the panel does not stay open behind them.
     effect(() => {
       if (this.network.asking() || this.network.askingSecond()) this.open.set(false);
+    });
+    // Another control (the lock notice's Open Settings) asked for the panel: the gear opens it.
+    effect(() => {
+      if (!this.opener.openWanted()) return;
+      this.opener.clearOpen();
+      this.open.set(true);
     });
   }
 

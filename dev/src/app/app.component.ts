@@ -5,6 +5,7 @@ import { HeaderComponent } from './header/header.component';
 import { DeviceTableComponent } from './device-table/device-table.component';
 import { KpiCardsComponent } from './kpi-cards/kpi-cards.component';
 import { LockCardComponent } from './lock-card/lock-card.component';
+import { LockNoticeComponent } from './lock-notice/lock-notice.component';
 import { NetworkQuestionComponent } from './network-question/network-question.component';
 import { OutsideBannerComponent } from './outside-banner/outside-banner.component';
 import { SecondNetworkComponent } from './second-network/second-network.component';
@@ -21,6 +22,7 @@ import { TopologyComponent } from './topology/topology.component';
     NetworkQuestionComponent,
     SecondNetworkComponent,
     LockCardComponent,
+    LockNoticeComponent,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
@@ -34,6 +36,8 @@ export class AppComponent {
   protected readonly askingSecond = this.network.askingSecond;
   /** An Outside look is on screen: the banner and the Outside footer. */
   protected readonly outside = this.network.outside;
+  /** The lock is on but the app opened without it: the notice above the Outside banner. */
+  protected readonly lockNotice = this.network.lockNotice;
   /**
    * `locked`: only the lock card (the dashboard is not rendered at all); `checking`: nothing until
    * the lock state is known; `open`: the dashboard.

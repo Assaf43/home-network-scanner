@@ -373,6 +373,8 @@ export function makeFakeNetwork() {
     unlock: vi.fn(() => Promise.resolve()),
     refreshLockState: vi.fn(() => Promise.resolve<LockState | null>(LOCK_OFF)),
     setLockEnabled: vi.fn((_enabled: boolean) => Promise.resolve<LockConfirmation>('verified')),
+    lockNotice: signal(false),
+    hideLockNotice: vi.fn(),
     homeNetworks: vi.fn(() => Promise.resolve<HomeRouter[]>([])),
     forgetHomeRouter: vi.fn((_mac: string) => Promise.resolve()),
   };
